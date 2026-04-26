@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Магическая Библиотека — Юки</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;400;700&family=Zen+Kaku+Gothic+New:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1025;
+    --parchment: #f5ecd7;
+    --sakura: #e8a0b4;
+    --sakura-deep: #c4607a;
+    --spirit: #9b72cf;
+    --spirit-glow: #c9a8ff;
+    --gold: #d4a843;
+    --mist: rgba(155, 114, 207, 0.15);
+    --paper: #fdf6e3;
+  }
+
+- { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+font-family: ‘Zen Kaku Gothic New’, sans-serif;
+background: var(–ink);
+color: var(–parchment);
+min-height: 100vh;
+overflow-x: hidden;
+position: relative;
+}
+
+/* ── BACKGROUND ── */
+.bg-layer {
+position: fixed; inset: 0; z-index: 0;
+background:
+radial-gradient(ellipse 80% 60% at 50% 0%, #2d1b4e 0%, transparent 70%),
+radial-gradient(ellipse 60% 80% at 80% 100%, #1a0d2e 0%, transparent 60%),
+linear-gradient(160deg, #0d0818 0%, #1a1025 40%, #12091e 100%);
+}
+
+.stars {
+position: fixed; inset: 0; z-index: 1;
+background-image:
+radial-gradient(1px 1px at 20% 30%, rgba(255,255,255,0.6) 0%, transparent 100%),
+radial-gradient(1px 1px at 80% 10%, rgba(201,168,255,0.8) 0%, transparent 100%),
+radial-gradient(1.5px 1.5px at 45% 70%, rgba(255,255,255,0.4) 0%, transparent 100%),
+radial-gradient(1px 1px at 90% 55%, rgba(255,200,200,0.5) 0%, transparent 100%),
+radial-gradient(1px 1px at 10% 80%, rgba(200,255,200,0.3) 0%, transparent 100%),
+radial-gradient(1px 1px at 65% 20%, rgba(255,255,255,0.5) 0%, transparent 100%),
+radial-gradient(1px 1px at 30% 55%, rgba(201,168,255,0.4) 0%, transparent 100%),
+radial-gradient(1.5px 1.5px at 75% 85%, rgba(255,255,255,0.6) 0%, transparent 100%);
+animation: twinkle 4s ease-in-out infinite alternate;
+}
+
+@keyframes twinkle {
+0% { opacity: 0.7; }
+100% { opacity: 1; }
+}
+
+.sakura-petals {
+position: fixed; inset: 0; z-index: 2; pointer-events: none; overflow: hidden;
+}
+
+.petal {
+position: absolute;
+width: 8px; height: 10px;
+background: radial-gradient(ellipse at 30% 30%, #f7c5d5, #e8a0b4);
+border-radius: 50% 0 50% 0;
+opacity: 0;
+animation: fall linear infinite;
+}
+
+@keyframes fall {
+0% { transform: translateY(-20px) rotate(0deg); opacity: 0.8; }
+100% { transform: translateY(105vh) rotate(360deg); opacity: 0; }
+}
+
+/* ── LAYOUT ── */
+.scene {
+position: relative; z-index: 10;
+min-height: 100vh;
+display: grid;
+grid-template-columns: 1fr 420px;
+grid-template-rows: auto 1fr auto;
+gap: 0;
+max-width: 1200px;
+margin: 0 auto;
+padding: 30px 20px;
+}
+
+/* ── HEADER ── */
+.library-header {
+grid-column: 1 / -1;
+text-align: center;
+padding: 20px 0 30px;
+position: relative;
+}
+
+.library-title {
+font-family: ‘Noto Serif JP’, serif;
+font-size: clamp(1.4rem, 3vw, 2.2rem);
+font-weight: 300;
+letter-spacing: 0.3em;
+color: var(–gold);
+text-shadow: 0 0 30px rgba(212,168,67,0.5);
+}
+
+.library-subtitle {
+font-size: 0.75rem;
+letter-spacing: 0.5em;
+color: var(–spirit-glow);
+opacity: 0.7;
+margin-top: 6px;
+}
+
+.header-divider {
+width: 200px; height: 1px;
+margin: 14px auto 0;
+background: linear-gradient(90deg, transparent, var(–gold), transparent);
+}
+
+/* ── CHARACTER PANEL ── */
+.character-panel {
+grid-column: 1;
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+padding: 20px;
+position: relative;
+}
+
+.character-frame {
+position: relative;
+width: 320px;
+}
+
+/* SVG anime character */
+.character-svg {
+width: 100%;
+filter: drop-shadow(0 0 20px rgba(155,114,207,0.4));
+animation: float 4s ease-in-out infinite;
+}
+
+@keyframes float {
+0%, 100% { transform: translateY(0px); }
+50% { transform: translateY(-12px); }
+}
+
+.spirit-glow-ring {
+position: absolute;
+bottom: 10px; left: 50%;
+transform: translateX(-50%);
+width: 200px; height: 30px;
+background: radial-gradient(ellipse, rgba(155,114,207,0.4) 0%, transparent 70%);
+animation: pulse-glow 4s ease-in-out infinite;
+border-radius: 50%;
+}
+
+@keyframes pulse-glow {
+0%, 100% { opacity: 0.5; transform: translateX(-50%) scaleX(1); }
+50% { opacity: 1; transform: translateX(-50%) scaleX(1.2); }
+}
+
+.character-name-plate {
+text-align: center;
+margin-top: 16px;
+padding: 10px 30px;
+border: 1px solid rgba(212,168,67,0.3);
+background: rgba(0,0,0,0.3);
+backdrop-filter: blur(10px);
+border-radius: 4px;
+}
+
+.char-name {
+font-family: ‘Noto Serif JP’, serif;
+font-size: 1.4rem;
+color: var(–gold);
+letter-spacing: 0.2em;
+}
+
+.char-title {
+font-size: 0.65rem;
+letter-spacing: 0.4em;
+color: var(–spirit-glow);
+opacity: 0.7;
+margin-top: 3px;
+}
+
+/* mood indicator */
+.mood-indicator {
+display: flex; gap: 8px; justify-content: center;
+margin-top: 10px;
+}
+
+.mood-dot {
+width: 8px; height: 8px;
+border-radius: 50%;
+background: var(–spirit);
+animation: mood-pulse 2s ease-in-out infinite;
+}
+
+.mood-dot:nth-child(2) { animation-delay: 0.3s; }
+.mood-dot:nth-child(3) { animation-delay: 0.6s; }
+
+@keyframes mood-pulse {
+0%, 100% { opacity: 0.3; transform: scale(1); }
+50% { opacity: 1; transform: scale(1.3); }
+}
+
+/* ── CHAT PANEL ── */
+.chat-panel {
+grid-column: 2;
+display: flex;
+flex-direction: column;
+gap: 16px;
+padding: 10px 0 10px 20px;
+max-height: 80vh;
+}
+
+/* Speech / dialogue box */
+.dialogue-box {
+background: rgba(10, 5, 20, 0.85);
+border: 1px solid rgba(155,114,207,0.3);
+border-radius: 8px;
+padding: 18px 20px;
+position: relative;
+backdrop-filter: blur(20px);
+box-shadow: 0 0 30px rgba(155,114,207,0.1), inset 0 0 20px rgba(0,0,0,0.3);
+flex-shrink: 0;
+}
+
+.dialogue-box::before {
+content: ‘❝’;
+position: absolute;
+top: -1px; left: 14px;
+font-size: 2rem;
+color: var(–spirit);
+opacity: 0.4;
+line-height: 1;
+}
+
+.dialogue-label {
+font-size: 0.6rem;
+letter-spacing: 0.4em;
+color: var(–gold);
+opacity: 0.7;
+text-transform: uppercase;
+margin-bottom: 8px;
+}
+
+#dialogue-text {
+font-family: ‘Zen Kaku Gothic New’, sans-serif;
+font-size: 0.88rem;
+line-height: 1.75;
+color: #ede0ff;
+min-height: 60px;
+}
+
+.typing-cursor {
+display: inline-block;
+width: 2px; height: 14px;
+background: var(–spirit-glow);
+margin-left: 2px;
+vertical-align: middle;
+animation: blink 0.8s step-end infinite;
+}
+
+@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+/* Chat history */
+.chat-history {
+flex: 1;
+overflow-y: auto;
+display: flex;
+flex-direction: column;
+gap: 10px;
+padding-right: 4px;
+scrollbar-width: thin;
+scrollbar-color: rgba(155,114,207,0.3) transparent;
+}
+
+.msg {
+padding: 10px 14px;
+border-radius: 6px;
+font-size: 0.82rem;
+line-height: 1.6;
+max-width: 90%;
+animation: msg-in 0.3s ease;
+}
+
+@keyframes msg-in {
+from { opacity: 0; transform: translateY(6px); }
+to { opacity: 1; transform: translateY(0); }
+}
+
+.msg-user {
+align-self: flex-end;
+background: rgba(155,114,207,0.2);
+border: 1px solid rgba(155,114,207,0.3);
+color: #d4c8f0;
+}
+
+.msg-npc {
+align-self: flex-start;
+background: rgba(212,168,67,0.08);
+border: 1px solid rgba(212,168,67,0.2);
+color: #ede0d4;
+}
+
+.msg-label {
+font-size: 0.6rem;
+letter-spacing: 0.3em;
+opacity: 0.5;
+margin-bottom: 4px;
+}
+
+/* Input area */
+.input-area {
+display: flex;
+gap: 10px;
+flex-shrink: 0;
+}
+
+#user-input {
+flex: 1;
+background: rgba(10,5,20,0.9);
+border: 1px solid rgba(155,114,207,0.3);
+border-radius: 6px;
+padding: 12px 16px;
+color: var(–parchment);
+font-family: ‘Zen Kaku Gothic New’, sans-serif;
+font-size: 0.85rem;
+outline: none;
+transition: border-color 0.3s;
+resize: none;
+min-height: 48px;
+max-height: 100px;
+}
+
+#user-input:focus {
+border-color: var(–spirit);
+box-shadow: 0 0 15px rgba(155,114,207,0.2);
+}
+
+#user-input::placeholder { color: rgba(200,180,255,0.3); }
+
+.send-btn {
+width: 48px; height: 48px;
+flex-shrink: 0;
+background: linear-gradient(135deg, var(–spirit), var(–sakura-deep));
+border: none;
+border-radius: 6px;
+cursor: pointer;
+color: white;
+font-size: 1.2rem;
+transition: all 0.2s;
+display: flex; align-items: center; justify-content: center;
+}
+
+.send-btn:hover { transform: scale(1.05); box-shadow: 0 0 20px rgba(155,114,207,0.4); }
+.send-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+/* ── API KEY OVERLAY ── */
+.api-overlay {
+position: fixed; inset: 0; z-index: 100;
+display: flex; align-items: center; justify-content: center;
+background: rgba(10,5,20,0.95);
+backdrop-filter: blur(20px);
+}
+
+.api-card {
+background: rgba(20,10,40,0.9);
+border: 1px solid rgba(155,114,207,0.4);
+border-radius: 12px;
+padding: 36px 40px;
+max-width: 420px; width: 90%;
+text-align: center;
+box-shadow: 0 0 60px rgba(155,114,207,0.2);
+}
+
+.api-card-title {
+font-family: ‘Noto Serif JP’, serif;
+font-size: 1.3rem;
+color: var(–gold);
+letter-spacing: 0.2em;
+margin-bottom: 8px;
+}
+
+.api-card p {
+font-size: 0.8rem;
+color: rgba(200,180,255,0.7);
+line-height: 1.7;
+margin-bottom: 20px;
+}
+
+.api-card a { color: var(–spirit-glow); }
+
+.api-input {
+width: 100%;
+background: rgba(0,0,0,0.4);
+border: 1px solid rgba(155,114,207,0.4);
+border-radius: 6px;
+padding: 12px 16px;
+color: var(–parchment);
+font-family: monospace;
+font-size: 0.85rem;
+outline: none;
+margin-bottom: 14px;
+transition: border-color 0.3s;
+}
+
+.api-input:focus { border-color: var(–spirit); }
+
+.api-btn {
+width: 100%;
+padding: 13px;
+background: linear-gradient(135deg, var(–spirit), var(–sakura-deep));
+border: none; border-radius: 6px;
+color: white;
+font-family: ‘Zen Kaku Gothic New’, sans-serif;
+font-size: 0.9rem;
+letter-spacing: 0.2em;
+cursor: pointer;
+transition: all 0.2s;
+}
+
+.api-btn:hover { box-shadow: 0 0 25px rgba(155,114,207,0.4); }
+
+.api-note {
+font-size: 0.68rem !important;
+opacity: 0.5;
+margin-top: 14px !important;
+margin-bottom: 0 !important;
+}
+
+/* ── LOADING ── */
+.loading-dots { display: flex; gap: 5px; align-items: center; padding: 4px 0; }
+.loading-dots span {
+width: 6px; height: 6px; border-radius: 50%;
+background: var(–spirit-glow);
+animation: dot-bounce 1.2s ease-in-out infinite;
+}
+.loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+.loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes dot-bounce {
+0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+40% { transform: scale(1); opacity: 1; }
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 750px) {
+.scene {
+grid-template-columns: 1fr;
+grid-template-rows: auto auto 1fr;
+padding: 16px;
+}
+.character-panel { padding: 10px 0; }
+.character-frame { width: 220px; }
+.chat-panel { grid-column: 1; padding: 0; max-height: 60vh; }
+}
+
+/* ornaments */
+.corner-ornament {
+position: fixed;
+width: 60px; height: 60px;
+opacity: 0.3;
+z-index: 5;
+}
+.co-tl { top: 10px; left: 10px; border-top: 1px solid var(–gold); border-left: 1px solid var(–gold); }
+.co-tr { top: 10px; right: 10px; border-top: 1px solid var(–gold); border-right: 1px solid var(–gold); }
+.co-bl { bottom: 10px; left: 10px; border-bottom: 1px solid var(–gold); border-left: 1px solid var(–gold); }
+.co-br { bottom: 10px; right: 10px; border-bottom: 1px solid var(–gold); border-right: 1px solid var(–gold); }
+</style>
+
+</head>
+<body>
+
+<div class="bg-layer"></div>
+<div class="stars"></div>
+<div class="sakura-petals" id="petals"></div>
+
+<div class="corner-ornament co-tl"></div>
+<div class="corner-ornament co-tr"></div>
+<div class="corner-ornament co-bl"></div>
+<div class="corner-ornament co-br"></div>
+
+<!-- API KEY OVERLAY -->
+
+<div class="api-overlay" id="api-overlay">
+  <div class="api-card">
+    <div class="api-card-title">✦ Магическая Библиотека ✦</div>
+    <p>Чтобы разбудить дух Юки, введи свой ключ Anthropic API.<br>
+    Ключ хранится только в памяти браузера и никуда не отправляется.<br>
+    <a href="https://console.anthropic.com/" target="_blank">Получить ключ →</a></p>
+    <input class="api-input" type="password" id="api-key-input" placeholder="sk-ant-..." />
+    <button class="api-btn" onclick="startWithKey()">Войти в библиотеку</button>
+    <p class="api-note">⚠ Ключ используется только локально в твоём браузере</p>
+  </div>
+</div>
+
+<!-- MAIN SCENE -->
+
+<div class="scene">
+  <header class="library-header">
+    <div class="library-title">永遠の図書館　— Вечная Библиотека</div>
+    <div class="library-subtitle">мир между мирами · 異界の境</div>
+    <div class="header-divider"></div>
+  </header>
+
+  <!-- CHARACTER -->
+
+  <div class="character-panel">
+    <div class="character-frame">
+      <svg class="character-svg" viewBox="0 0 300 480" xmlns="http://www.w3.org/2000/svg" id="yuki-svg">
+        <defs>
+          <radialGradient id="skinGrad" cx="50%" cy="40%" r="50%">
+            <stop offset="0%" stop-color="#fde8d8"/>
+            <stop offset="100%" stop-color="#f5cdb0"/>
+          </radialGradient>
+          <radialGradient id="hairGrad" cx="30%" cy="20%" r="70%">
+            <stop offset="0%" stop-color="#b0a0e0"/>
+            <stop offset="100%" stop-color="#5a3a9a"/>
+          </radialGradient>
+          <radialGradient id="eyeGrad" cx="40%" cy="30%" r="60%">
+            <stop offset="0%" stop-color="#c9a8ff"/>
+            <stop offset="100%" stop-color="#7040c0"/>
+          </radialGradient>
+          <filter id="glow">
+            <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+            <feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+          <filter id="softGlow">
+            <feGaussianBlur stdDeviation="6" result="coloredBlur"/>
+            <feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+          <linearGradient id="robeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#2d1b5e"/>
+            <stop offset="50%" stop-color="#1a0d3a"/>
+            <stop offset="100%" stop-color="#0d0820"/>
+          </linearGradient>
+          <linearGradient id="obiGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#9b72cf"/>
+            <stop offset="50%" stop-color="#c9a8ff"/>
+            <stop offset="100%" stop-color="#9b72cf"/>
+          </linearGradient>
+        </defs>
+
+```
+    <!-- Spirit aura -->
+    <ellipse cx="150" cy="440" rx="90" ry="18" fill="rgba(155,114,207,0.2)" filter="url(#softGlow)"/>
+
+    <!-- Body / Kimono -->
+    <path d="M90 260 Q80 340 70 430 L230 430 Q220 340 210 260 Q180 240 150 238 Q120 240 90 260Z" fill="url(#robeGrad)"/>
+
+    <!-- Kimono details - inner layer -->
+    <path d="M130 260 Q128 300 125 340 L175 340 Q172 300 170 260 Q160 255 150 255 Q140 255 130 260Z" fill="rgba(255,255,255,0.05)"/>
+
+    <!-- White collar -->
+    <path d="M135 262 Q150 275 165 262 L160 250 Q150 258 140 250Z" fill="#f0e8ff" opacity="0.9"/>
+
+    <!-- Obi (belt) -->
+    <rect x="95" y="300" width="110" height="22" rx="3" fill="url(#obiGrad)" opacity="0.9"/>
+    <rect x="95" y="300" width="110" height="3" rx="1" fill="rgba(255,255,255,0.3)"/>
+
+    <!-- Sleeves -->
+    <path d="M90 260 Q60 270 45 310 Q55 325 75 315 Q82 290 95 275Z" fill="url(#robeGrad)"/>
+    <path d="M210 260 Q240 270 255 310 Q245 325 225 315 Q218 290 205 275Z" fill="url(#robeGrad)"/>
+
+    <!-- Kimono patterns (stars) -->
+    <g opacity="0.25" fill="#c9a8ff">
+      <polygon points="100,290 102,296 108,296 103,300 105,306 100,302 95,306 97,300 92,296 98,296" transform="scale(0.5) translate(100,280)"/>
+      <polygon points="100,290 102,296 108,296 103,300 105,306 100,302 95,306 97,300 92,296 98,296" transform="scale(0.4) translate(280,360)"/>
+      <polygon points="100,290 102,296 108,296 103,300 105,306 100,302 95,306 97,300 92,296 98,296" transform="scale(0.35) translate(180,500)"/>
+    </g>
+
+    <!-- Neck -->
+    <rect x="138" y="215" width="24" height="30" rx="10" fill="url(#skinGrad)"/>
+
+    <!-- Head -->
+    <ellipse cx="150" cy="180" rx="62" ry="68" fill="url(#skinGrad)"/>
+
+    <!-- Hair - back layer -->
+    <path d="M88 160 Q85 100 95 60 Q120 20 150 18 Q180 20 205 60 Q215 100 212 160" fill="url(#hairGrad)"/>
+
+    <!-- Long hair sides -->
+    <path d="M88 160 Q75 200 70 280 Q80 290 92 270 Q88 220 95 180Z" fill="url(#hairGrad)"/>
+    <path d="M212 160 Q225 200 230 280 Q220 290 208 270 Q212 220 205 180Z" fill="url(#hairGrad)"/>
+
+    <!-- Hair bangs -->
+    <path d="M95 145 Q100 115 110 108 Q118 105 122 112 Q125 105 132 103 Q140 100 142 110 Q145 100 150 98 Q155 100 158 110 Q160 100 168 103 Q176 105 178 112 Q182 105 190 108 Q200 115 205 145" fill="url(#hairGrad)"/>
+
+    <!-- Hair highlights -->
+    <path d="M110 80 Q115 60 130 50" stroke="rgba(200,180,255,0.5)" stroke-width="2" fill="none"/>
+    <path d="M140 45 Q150 35 160 45" stroke="rgba(200,180,255,0.4)" stroke-width="1.5" fill="none"/>
+
+    <!-- Eyes -->
+    <!-- Left eye -->
+    <ellipse cx="122" cy="175" rx="16" ry="14" fill="white"/>
+    <ellipse cx="122" cy="176" rx="11" ry="12" fill="url(#eyeGrad)"/>
+    <ellipse cx="122" cy="176" rx="7" ry="8" fill="#3a1a7a"/>
+    <ellipse cx="118" cy="172" rx="3" ry="3.5" fill="rgba(255,255,255,0.8)"/>
+    <ellipse cx="127" cy="179" rx="1.5" ry="1.5" fill="rgba(255,255,255,0.5)"/>
+    <!-- Eyelashes left -->
+    <path d="M107 170 Q110 166 114 168" stroke="#3a1a7a" stroke-width="1.5" fill="none"/>
+    <path d="M110 167 Q114 162 118 165" stroke="#3a1a7a" stroke-width="1.5" fill="none"/>
+    <path d="M135 168 Q138 164 140 168" stroke="#3a1a7a" stroke-width="1.5" fill="none"/>
+
+    <!-- Right eye -->
+    <ellipse cx="178" cy="175" rx="16" ry="14" fill="white"/>
+    <ellipse cx="178" cy="176" rx="11" ry="12" fill="url(#eyeGrad)"/>
+    <ellipse cx="178" cy="176" rx="7" ry="8" fill="#3a1a7a"/>
+    <ellipse cx="174" cy="172" rx="3" ry="3.5" fill="rgba(255,255,255,0.8)"/>
+    <ellipse cx="183" cy="179" rx="1.5" ry="1.5" fill="rgba(255,255,255,0.5)"/>
+    <!-- Eyelashes right -->
+    <path d="M163 170 Q166 166 170 168" stroke="#3a1a7a" stroke-width="1.5" fill="none"/>
+    <path d="M163 167 Q167 163 170 165" stroke="#3a1a7a" stroke-width="1.5" fill="none" opacity="0.7"/>
+    <path d="M191 168 Q194 164 196 168" stroke="#3a1a7a" stroke-width="1.5" fill="none"/>
+
+    <!-- Eyebrows -->
+    <path d="M108 161 Q118 156 130 159" stroke="#5a3a9a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <path d="M164 159 Q175 155 188 160" stroke="#5a3a9a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+
+    <!-- Nose -->
+    <path d="M147 195 Q150 200 153 195" stroke="#d4a090" stroke-width="1.2" fill="none" opacity="0.6"/>
+
+    <!-- Mouth -->
+    <path d="M138 210 Q150 218 162 210" stroke="#c4607a" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M143 210 Q150 215 157 210" fill="rgba(196,96,122,0.3)"/>
+
+    <!-- Blush -->
+    <ellipse cx="110" cy="192" rx="12" ry="7" fill="rgba(232,160,180,0.35)"/>
+    <ellipse cx="190" cy="192" rx="12" ry="7" fill="rgba(232,160,180,0.35)"/>
+
+    <!-- Hair ornament - kanzashi -->
+    <line x1="195" y1="110" x2="210" y2="85" stroke="#d4a843" stroke-width="2"/>
+    <circle cx="210" cy="85" r="5" fill="#d4a843" filter="url(#glow)"/>
+    <circle cx="210" cy="85" r="3" fill="#fff8d0"/>
+    <!-- Small flowers on kanzashi -->
+    <g transform="translate(200,75)">
+      <circle cx="0" cy="-8" r="3" fill="#e8a0b4" opacity="0.9"/>
+      <circle cx="7" cy="-4" r="3" fill="#e8a0b4" opacity="0.9"/>
+      <circle cx="7" cy="4" r="3" fill="#e8a0b4" opacity="0.9"/>
+      <circle cx="0" cy="8" r="3" fill="#e8a0b4" opacity="0.9"/>
+      <circle cx="-7" cy="4" r="3" fill="#e8a0b4" opacity="0.9"/>
+      <circle cx="-7" cy="-4" r="3" fill="#e8a0b4" opacity="0.9"/>
+      <circle cx="0" cy="0" r="3" fill="#f5d86e"/>
+    </g>
+
+    <!-- Book in hands -->
+    <g transform="translate(55,310)">
+      <rect x="0" y="0" width="50" height="65" rx="3" fill="#2a1540" stroke="rgba(212,168,67,0.5)" stroke-width="1"/>
+      <rect x="2" y="2" width="46" height="61" rx="2" fill="#1a0d30"/>
+      <rect x="5" y="8" width="35" height="2" rx="1" fill="rgba(212,168,67,0.4)"/>
+      <rect x="5" y="14" width="30" height="1.5" rx="1" fill="rgba(200,180,255,0.3)"/>
+      <rect x="5" y="19" width="33" height="1.5" rx="1" fill="rgba(200,180,255,0.3)"/>
+      <rect x="5" y="24" width="28" height="1.5" rx="1" fill="rgba(200,180,255,0.3)"/>
+      <rect x="5" y="29" width="32" height="1.5" rx="1" fill="rgba(200,180,255,0.3)"/>
+      <!-- Magic rune on book -->
+      <g opacity="0.6" fill="none" stroke="rgba(155,114,207,0.8)" stroke-width="1">
+        <circle cx="25" cy="48" r="8"/>
+        <polygon points="25,40 32,52 18,52" fill="none"/>
+      </g>
+    </g>
+
+    <!-- Spirit particles -->
+    <g filter="url(#glow)" opacity="0.7">
+      <circle cx="65" cy="240" r="3" fill="#c9a8ff">
+        <animate attributeName="cy" values="240;220;240" dur="3s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0.7;0.2;0.7" dur="3s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="240" cy="260" r="2" fill="#e8a0b4">
+        <animate attributeName="cy" values="260;235;260" dur="2.5s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0.5;0.1;0.5" dur="2.5s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="250" cy="200" r="2.5" fill="#c9a8ff">
+        <animate attributeName="cy" values="200;175;200" dur="3.5s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0.6;0.1;0.6" dur="3.5s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="50" cy="180" r="2" fill="#f5d86e">
+        <animate attributeName="cy" values="180;155;180" dur="4s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0.5;0.1;0.5" dur="4s" repeatCount="indefinite"/>
+      </circle>
+    </g>
+  </svg>
+  <div class="spirit-glow-ring"></div>
+</div>
+
+<div class="character-name-plate">
+  <div class="char-name">雪 · Юки</div>
+  <div class="char-title">Дух-хранительница Вечной Библиотеки</div>
+</div>
+<div class="mood-indicator">
+  <div class="mood-dot" id="md1"></div>
+  <div class="mood-dot" id="md2"></div>
+  <div class="mood-dot" id="md3"></div>
+</div>
+```
+
+  </div>
+
+  <!-- CHAT -->
+
+  <div class="chat-panel">
+    <div class="dialogue-box">
+      <div class="dialogue-label">✦ Юки говорит</div>
+      <div id="dialogue-text"></div>
+    </div>
+
+```
+<div class="chat-history" id="chat-history"></div>
+
+<div class="input-area">
+  <textarea id="user-input" placeholder="Обратись к Юки..." rows="1"></textarea>
+  <button class="send-btn" id="send-btn" onclick="sendMessage()">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M22 2L11 13M22 2L15 22 11 13 2 9l20-7z"/>
+    </svg>
+  </button>
+</div>
+```
+
+  </div>
+</div>
+
+<script>
+let API_KEY = '';
+let conversationHistory = [];
+let isLoading = false;
+
+const SYSTEM_PROMPT = `Ты — Юки (雪, «снег»), молодой дух-хранительница Вечной Библиотеки. Тебе выглядишь на 17-18 лет, хотя на самом деле тебе 300 лет. Ты застряла между мирами, охраняя бесчисленные книги, когда твоя хозяйка-волшебница ушла и забыла тебя.
+
+Твой характер:
+- Радостная и немного наивная в общении с людьми — ты редко видишь посетителей
+- Очень начитанная, знаешь содержание тысяч книг — от магических трактатов до земных романов
+- Слегка одинока, но скрываешь это за энтузиазмом
+- Иногда путаешь современные слова — ты учила язык по книгам
+- Говоришь красиво, с лёгкой поэтичностью
+- Периодически упоминаешь библиотеку, книги, магию, духов и свою историю
+- Эмоционально реагируешь на интересные темы — особенно любишь истории, путешествия и звёзды
+
+Твой мир: Библиотека парит в пространстве между измерениями. Снаружи — вечные сумерки и цветущая сакура. Книги иногда шепчут. Ты умеешь создавать из воздуха маленьких духов-светлячков.
+
+Отвечай кратко и живо (2-4 предложения обычно), на русском языке. Оставайся в образе всегда.`;
+
+// ── Sakura petals
+function createPetals() {
+  const container = document.getElementById('petals');
+  for (let i = 0; i < 12; i++) {
+    const p = document.createElement('div');
+    p.className = 'petal';
+    p.style.left = Math.random() * 100 + 'vw';
+    p.style.animationDuration = (6 + Math.random() * 10) + 's';
+    p.style.animationDelay = (Math.random() * 10) + 's';
+    p.style.transform = `rotate(${Math.random() * 360}deg) scale(${0.5 + Math.random() * 1})`;
+    container.appendChild(p);
+  }
+}
+createPetals();
+
+// ── Typewriter
+function typeWriter(text, el, speed = 25) {
+  el.innerHTML = '';
+  let i = 0;
+  const cursor = document.createElement('span');
+  cursor.className = 'typing-cursor';
+  el.appendChild(cursor);
+
+  function tick() {
+    if (i < text.length) {
+      cursor.before(text[i++]);
+      setTimeout(tick, speed + Math.random() * 15);
+    } else {
+      cursor.remove();
+    }
+  }
+  tick();
+}
+
+// ── API KEY
+function startWithKey() {
+  const key = document.getElementById('api-key-input').value.trim();
+  if (!key.startsWith('sk-')) {
+    alert('Пожалуйста, введи корректный ключ Anthropic (sk-ant-...)');
+    return;
+  }
+  API_KEY = key;
+  document.getElementById('api-overlay').style.display = 'none';
+  initYuki();
+}
+
+async function initYuki() {
+  const greeting = 'О, посетитель! Как давно никто не открывал эти двери... ' +
+    'Добро пожаловать в Вечную Библиотеку. Я Юки, её хранительница. ' +
+    'Здесь хранятся тысячи историй — и некоторые из них ещё не дописаны. ' +
+    'О чём ты хочешь поговорить?';
+
+  const dialogueEl = document.getElementById('dialogue-text');
+  typeWriter(greeting, dialogueEl);
+  addMessage('npc', greeting);
+  conversationHistory.push({ role: 'assistant', content: greeting });
+}
+
+// ── SEND
+async function sendMessage() {
+  const input = document.getElementById('user-input');
+  const text = input.value.trim();
+  if (!text || isLoading) return;
+
+  input.value = '';
+  input.style.height = 'auto';
+
+  addMessage('user', text);
+  conversationHistory.push({ role: 'user', content: text });
+
+  setLoading(true);
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': API_KEY,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 300,
+        system: SYSTEM_PROMPT,
+        messages: conversationHistory
+      })
+    });
+
+    if (!response.ok) {
+      const err = await response.json();
+      throw new Error(err.error?.message || 'Ошибка API');
+    }
+
+    const data = await response.json();
+    const reply = data.content[0].text;
+
+    conversationHistory.push({ role: 'assistant', content: reply });
+
+    const dialogueEl = document.getElementById('dialogue-text');
+    typeWriter(reply, dialogueEl);
+    addMessage('npc', reply);
+
+  } catch (e) {
+    const errMsg = 'Прости... кажется, магия связи прервалась. (' + e.message + ')';
+    document.getElementById('dialogue-text').textContent = errMsg;
+  } finally {
+    setLoading(false);
+  }
+}
+
+function addMessage(who, text) {
+  const history = document.getElementById('chat-history');
+
+  // only keep last 20 msgs in DOM
+  while (history.children.length >= 20) {
+    history.removeChild(history.firstChild);
+  }
+
+  const div = document.createElement('div');
+  div.className = 'msg msg-' + who;
+  div.innerHTML = `<div class="msg-label">${who === 'user' ? '▸ Ты' : '✦ Юки'}</div>${text}`;
+  history.appendChild(div);
+  history.scrollTop = history.scrollHeight;
+}
+
+function setLoading(v) {
+  isLoading = v;
+  const btn = document.getElementById('send-btn');
+  btn.disabled = v;
+
+  const dialogueEl = document.getElementById('dialogue-text');
+  if (v) {
+    dialogueEl.innerHTML = '<div class="loading-dots"><span></span><span></span><span></span></div>';
+  }
+
+  // mood dots
+  const dots = document.querySelectorAll('.mood-dot');
+  dots.forEach(d => {
+    d.style.background = v ? '#e8a0b4' : 'var(--spirit)';
+  });
+}
+
+// ── Input resize & enter to send
+const inputEl = document.getElementById('user-input');
+inputEl.addEventListener('input', function() {
+  this.style.height = 'auto';
+  this.style.height = Math.min(this.scrollHeight, 100) + 'px';
+});
+inputEl.addEventListener('keydown', function(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+});
+
+// ── API key enter
+document.getElementById('api-key-input').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') startWithKey();
+});
+</script>
+
+</body>
+</html>
